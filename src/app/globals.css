@@ -158,8 +158,11 @@ main, .ftr { position: relative; z-index: 2; }
 .track::-webkit-scrollbar { display: none; }
 .slide { scroll-snap-align: start; }
 .slide-shot { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--surface); margin-bottom: 20px; }
-.slide-shot img { transition: transform .8s var(--ease-out); }
-.slide:hover .slide-shot img { transform: scale(1.04); }
+/* screenshots fill the same frame; like the company logos, they sit dark and greyscale until hovered */
+.slide-shot img { filter: grayscale(1) brightness(.6); opacity: .7; transition: transform .8s var(--ease-out), filter .45s, opacity .45s; }
+.slide:hover .slide-shot img, .slide:focus-within .slide-shot img { filter: none; opacity: 1; transform: scale(1.04); }
+/* touch screens can't hover, so they get the screenshots in colour */
+@media (hover: none) { .slide-shot img { filter: none; opacity: 1; } }
 .slide h3 { font-size: var(--t-lead); font-weight: 600; letter-spacing: -.015em; margin-bottom: 4px; }
 .slide h3 a { text-decoration: none; }
 .slide h3 a:hover { color: var(--accent); }

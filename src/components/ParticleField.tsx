@@ -34,10 +34,11 @@ const wave: Shape = (i, n, _s, t) => {
 /** A flat starfield in screen space ([-1,1] on both axes): the calm background behind the tarot cards. */
 const sky: Shape = (i, _n, seed, t) => {
   const f = (v: number) => v - Math.floor(v)
+  // each star wanders on its own slow loop, and its depth breathes so it grows and dims: a twinkle
   return [
-    (f(seed * 9301.7) - .5) * 2 + Math.sin(t * .05 + seed * 40) * .01,
-    (f(seed * 4931.3 + i * .6180339) - .5) * 2,
-    (f(seed * 7717.1) - .5) * .8,
+    (f(seed * 9301.7) - .5) * 2 + Math.sin(t * .35 + seed * 40) * .025,
+    (f(seed * 4931.3 + i * .6180339) - .5) * 2 + Math.cos(t * .28 + seed * 31) * .025,
+    (f(seed * 7717.1) - .5) * .8 + Math.sin(t * .9 + seed * 57) * .5,
   ]
 }
 
