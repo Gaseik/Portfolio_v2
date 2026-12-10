@@ -216,9 +216,18 @@ main, .ftr { position: relative; z-index: 2; }
 /* wushi scheduling board */
 .wu-vis {
   --wu: #3f7a6b; --wu-soft: #e7f0ec; --wu-ink: #1f3d35; --wu-bad: #dc2626;
-  background: #e7efeb;
-  padding: 28px 22px;
+  /* as tall as the write-up beside it, so the two columns weigh the same */
+  align-self: stretch;
 }
+/* at rest the panel is the particle timetable on the page's black; hover, focus or a tap brings up the board,
+   on a light card that hugs the board rather than filling the tall panel */
+.wu-stage { position: static; width: 100%; align-self: stretch; display: flex; align-items: center; cursor: pointer; }
+.wu-particles { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; transition: opacity .5s var(--ease-out); }
+.wu-ui { position: relative; z-index: 2; width: 100%; padding: 28px 22px; border-radius: 20px; background: #e7efeb; display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0; transform: translateY(12px) scale(.985); pointer-events: none; transition: opacity .5s var(--ease-out), transform .5s var(--ease-out); cursor: auto; }
+.wu-hint { position: absolute; bottom: 20px; left: 0; right: 0; z-index: 2; text-align: center; font-size: .6rem; color: rgba(255,255,255,.4); letter-spacing: .1em; transition: opacity .3s; }
+.wu-vis:hover .wu-particles, .wu-vis:focus-within .wu-particles, .wu-stage.open .wu-particles,
+.wu-vis:hover .wu-hint, .wu-vis:focus-within .wu-hint, .wu-stage.open .wu-hint { opacity: 0; }
+.wu-vis:hover .wu-ui, .wu-vis:focus-within .wu-ui, .wu-stage.open .wu-ui { opacity: 1; transform: none; pointer-events: auto; }
 .wu-board { position: relative; z-index: 2; width: 100%; background: #fff; border: 1px solid #d6e3dd; border-radius: 16px; box-shadow: 0 24px 50px -28px rgba(31,61,53,.45); overflow: hidden; font-family: var(--sans); color: var(--wu-ink); } /* taste-skill-ignore: product UI */
 .wu-head { display: flex; align-items: baseline; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #e6eeea; font-size: .78rem; } /* taste-skill-ignore: product UI */
 .wu-head span { font-size: .68rem; color: #56695f; }
@@ -329,7 +338,7 @@ main, .ftr { position: relative; z-index: 2; }
   .role-at { grid-column: 2; }
   .role-body > div { padding: 0 18px; }
   .role-period { align-self: start; }
-  .wu-vis { padding: 16px 10px; }
+  .wu-ui { padding: 16px 10px; }
   .wu-grid { grid-template-columns: 30px repeat(5, minmax(0, 1fr)); }
   .wu-s small { white-space: normal; overflow: visible; }
 }
