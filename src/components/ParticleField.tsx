@@ -31,29 +31,14 @@ const wave: Shape = (i, n, _s, t) => {
   return [x, Math.sin(x * 2.2 + t * 1.4) * .16 + Math.cos(z * 3 + t) * .1, z]
 }
 
-const cube: Shape = (i, n) => {
-  // particles on the 12 edges of a cube
-  const per = Math.ceil(n / 12)
-  const e = Math.floor(i / per)
-  const u = (i % per) / per * 2 - 1
-  const axis = e % 3
-  const corner = Math.floor(e / 3)
-  const s1 = corner & 1 ? 1 : -1
-  const s2 = corner & 2 ? 1 : -1
-  const p: Vec = [0, 0, 0]
-  p[axis] = u * .75
-  p[(axis + 1) % 3] = s1 * .75
-  p[(axis + 2) % 3] = s2 * .75
-  return p
-}
-
 /** A flat starfield in screen space ([-1,1] on both axes): the calm background behind the tarot cards. */
 const sky: Shape = (i, _n, seed, t) => {
   const f = (v: number) => v - Math.floor(v)
+  // each star wanders on its own slow loop, and its depth breathes so it grows and dims: a twinkle
   return [
-    (f(seed * 9301.7) - .5) * 2 + Math.sin(t * .05 + seed * 40) * .01,
-    (f(seed * 4931.3 + i * .6180339) - .5) * 2,
-    (f(seed * 7717.1) - .5) * .8,
+    (f(seed * 9301.7) - .5) * 2 + Math.sin(t * .35 + seed * 40) * .025,
+    (f(seed * 4931.3 + i * .6180339) - .5) * 2 + Math.cos(t * .28 + seed * 31) * .025,
+    (f(seed * 7717.1) - .5) * .8 + Math.sin(t * .9 + seed * 57) * .5,
   ]
 }
 
@@ -91,7 +76,8 @@ const SCENES: { sel: string; shape: Shape; x: number; y?: number; size: number; 
   { sel: '.hero',       shape: sphere,  x: .8,  size: .7 },
   { sel: '#experience', shape: ring,    x: .22, size: .5 },
   { sel: '#education',  shape: wave,    x: .5,  size: .55 },
-  { sel: '#projects',   shape: cube,    x: .5,  size: .28 },
+  // both own products draw their own particle art in their panels, so the page field stays a quiet starfield
+  { sel: '#projects',   shape: sky,     x: .5,  size: .5,  fill: true },
   { sel: '#osho',       shape: sky,     x: .5,  size: .5,  fill: true },
   // low on the screen, so it runs under the slides' screenshots instead of hiding behind them
   { sel: '.carousel',   shape: helix,   x: .5,  y: .86, size: .5,  calm: true },

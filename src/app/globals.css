@@ -96,14 +96,19 @@ main, .ftr { position: relative; z-index: 2; }
 .roles { list-style: none; display: grid; gap: 6px; }
 .role-btn {
   all: unset; box-sizing: border-box; cursor: pointer; width: 100%;
-  display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; padding: 22px 24px;
+  display: grid; grid-template-columns: auto 1fr auto; gap: 4px 24px; padding: 22px 24px;
   border-radius: 16px; background: rgba(17,17,17,.6); transition: background .25s;
 }
 .role-btn:hover, .role[data-open] .role-btn { background: rgba(26,26,26,.9); }
 .role-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
 .role-title { font-size: var(--t-lead); font-weight: 600; letter-spacing: -.015em; }
 .role-period { font-size: var(--t-small); color: var(--dim); white-space: nowrap; align-self: center; }
-.role-at { grid-column: 1 / -1; font-size: var(--t-small); color: var(--dim); }
+/* company logo beside the title and company lines */
+.role-logo { grid-row: span 2; align-self: center; width: 44px; height: 44px; border-radius: 10px; }
+/* logos sit in greyscale and dimmed so the page stays black; the role you hover or open gets its colour back */
+.role-logo { filter: grayscale(1) brightness(.75); opacity: .55; transition: filter .35s, opacity .35s; }
+.role-btn:hover .role-logo, .role-btn:focus-visible .role-logo, .role[data-open] .role-logo { filter: none; opacity: 1; }
+.role-at { grid-column: 2 / -1; font-size: var(--t-small); color: var(--dim); }
 .role-at b { color: var(--ink); font-weight: 500; }
 .role-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .55s var(--ease-out); }
 .role[data-open] .role-body { grid-template-rows: 1fr; }
@@ -115,8 +120,9 @@ main, .ftr { position: relative; z-index: 2; }
 .tools { margin-top: 40px; color: var(--dim); font-size: var(--t-small); max-width: 36ch; }
 .tools b { display: block; color: var(--ink); font-weight: 500; margin-bottom: 6px; font-size: var(--t-body); }
 
-.edu { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-.edu li { display: flex; flex-direction: column; gap: 10px; padding: 32px 24px 36px; border-radius: 16px; background: rgba(17,17,17,.6); }
+.edu { list-style: none; display: grid; gap: 16px; }
+/* one full-width row per degree, so the name has room for one line; school and years always below */
+.edu li { display: flex; flex-direction: column; gap: 10px; padding: 30px 28px; border-radius: 16px; background: rgba(17,17,17,.6); }
 .edu b { font-size: var(--t-head); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; }
 .edu span { font-size: var(--t-small); color: var(--dim); }
 
@@ -152,8 +158,11 @@ main, .ftr { position: relative; z-index: 2; }
 .track::-webkit-scrollbar { display: none; }
 .slide { scroll-snap-align: start; }
 .slide-shot { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--surface); margin-bottom: 20px; }
-.slide-shot img { transition: transform .8s var(--ease-out); }
-.slide:hover .slide-shot img { transform: scale(1.04); }
+/* screenshots fill the same frame; like the company logos, they sit dark and greyscale until hovered */
+.slide-shot img { filter: grayscale(1) brightness(.6); opacity: .7; transition: transform .8s var(--ease-out), filter .45s, opacity .45s; }
+.slide:hover .slide-shot img, .slide:focus-within .slide-shot img { filter: none; opacity: 1; transform: scale(1.04); }
+/* touch screens can't hover, so they get the screenshots in colour */
+@media (hover: none) { .slide-shot img { filter: none; opacity: 1; } }
 .slide h3 { font-size: var(--t-lead); font-weight: 600; letter-spacing: -.015em; margin-bottom: 4px; }
 .slide h3 a { text-decoration: none; }
 .slide h3 a:hover { color: var(--accent); }
@@ -210,9 +219,18 @@ main, .ftr { position: relative; z-index: 2; }
 /* wushi scheduling board */
 .wu-vis {
   --wu: #3f7a6b; --wu-soft: #e7f0ec; --wu-ink: #1f3d35; --wu-bad: #dc2626;
-  background: #e7efeb;
-  padding: 28px 22px;
+  /* as tall as the write-up beside it, so the two columns weigh the same */
+  align-self: stretch;
 }
+/* at rest the panel is the particle timetable on the page's black; hover, focus or a tap brings up the board,
+   on a light card that hugs the board rather than filling the tall panel */
+.wu-stage { position: static; width: 100%; align-self: stretch; display: flex; align-items: center; cursor: pointer; }
+.wu-particles { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; transition: opacity .5s var(--ease-out); }
+.wu-ui { position: relative; z-index: 2; width: 100%; padding: 28px 22px; border-radius: 20px; background: #e7efeb; display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0; transform: translateY(12px) scale(.985); pointer-events: none; transition: opacity .5s var(--ease-out), transform .5s var(--ease-out); cursor: auto; }
+.wu-hint { position: absolute; bottom: 20px; left: 0; right: 0; z-index: 2; text-align: center; font-size: .6rem; color: rgba(255,255,255,.4); letter-spacing: .1em; transition: opacity .3s; }
+.wu-vis:hover .wu-particles, .wu-vis:focus-within .wu-particles, .wu-stage.open .wu-particles,
+.wu-vis:hover .wu-hint, .wu-vis:focus-within .wu-hint, .wu-stage.open .wu-hint { opacity: 0; }
+.wu-vis:hover .wu-ui, .wu-vis:focus-within .wu-ui, .wu-stage.open .wu-ui { opacity: 1; transform: none; pointer-events: auto; }
 .wu-board { position: relative; z-index: 2; width: 100%; background: #fff; border: 1px solid #d6e3dd; border-radius: 16px; box-shadow: 0 24px 50px -28px rgba(31,61,53,.45); overflow: hidden; font-family: var(--sans); color: var(--wu-ink); } /* taste-skill-ignore: product UI */
 .wu-head { display: flex; align-items: baseline; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #e6eeea; font-size: .78rem; } /* taste-skill-ignore: product UI */
 .wu-head span { font-size: .68rem; color: #56695f; }
@@ -306,6 +324,8 @@ main, .ftr { position: relative; z-index: 2; }
 }
 
 @media (max-width: 640px) {
+  .edu b { font-size: 26px; } /* keeps "MSc Computer Science" on one line on phones */
+  .edu li { padding: 24px 20px; }
   .nav a:not(.btn) { display: none; }
   .stage { padding-top: 120px; }
   .hero { align-items: flex-end; padding-bottom: 56px; }
@@ -316,11 +336,12 @@ main, .ftr { position: relative; z-index: 2; }
   .piece { margin-bottom: 112px; }
   .piece-vis { min-height: 400px; border-radius: 16px; }
   .band { padding-top: 140px; }
-  .edu { grid-template-columns: 1fr; }
-  .role-btn { grid-template-columns: 1fr; padding: 18px; }
+  .role-btn { grid-template-columns: auto 1fr; column-gap: 14px; padding: 18px; }
+  .role-logo { grid-row: span 3; align-self: start; width: 40px; height: 40px; }
+  .role-at { grid-column: 2; }
   .role-body > div { padding: 0 18px; }
   .role-period { align-self: start; }
-  .wu-vis { padding: 16px 10px; }
+  .wu-ui { padding: 16px 10px; }
   .wu-grid { grid-template-columns: 30px repeat(5, minmax(0, 1fr)); }
   .wu-s small { white-space: normal; overflow: visible; }
 }

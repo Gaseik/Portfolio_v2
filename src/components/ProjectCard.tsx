@@ -14,7 +14,7 @@ export default function ProjectCard({ cat, title, impact, tags, image, url }: Pr
   return (
     <li className="slide">
       <div className="slide-shot">
-        <Image src={image} alt={`${title} screens`} fill sizes="(max-width: 640px) 82vw, 420px" style={{ objectFit: 'contain' }} />
+        <Image src={image} alt={`${title} screens`} fill sizes="(max-width: 640px) 82vw, 420px" style={{ objectFit: 'cover', objectPosition: 'top center' }} />
       </div>
       <h3>{url ? <a href={url} target="_blank" rel="noopener">{title} ↗</a> : title}</h3>
       <p className="piece-meta">{cat}</p>

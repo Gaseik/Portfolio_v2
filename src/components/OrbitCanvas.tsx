@@ -4,10 +4,10 @@ import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '@/lib/hooks'
 
 const RINGS = [.55, .8, 1.05]
-const N = 1100
+const N = 2400
 
 /**
- * Planetary orbits drawn behind the tarot cards: three tilted rings, each carrying one planet.
+ * Planetary orbits drawn behind the tarot cards: three face-on rings, each carrying one planet.
  * Lives inside the card panel, so it stays centred on the cards at every screen size.
  */
 export default function OrbitCanvas() {
@@ -34,47 +34,39 @@ export default function OrbitCanvas() {
 
     const draw = () => {
       const cx = w / 2, cy = h / 2
-      // the outer ring spans most of the panel's width, a little past it on narrow panels
-      const scale = Math.min(w * .46, h * .62)
-      const tilt = .36 // radians up from edge-on: each ring reads as a flat ellipse about 1:3
-      const ct = Math.cos(tilt), st = Math.sin(tilt)
-      const far = new Path2D(), near = new Path2D(), planets = new Path2D()
+      // rings lie face-on, in the same plane as the cards; the outer ring just fits the canvas height
+      const scale = Math.min(w * .44, h * .46)
+      const dim = new Path2D(), bright = new Path2D(), planets = new Path2D()
 
       for (let i = 0; i < N; i++) {
         const s = seeds[i]
         const k = i % 3
         const r = RINGS[k]
         const speed = .45 / (k + 1) // inner rings run faster
-        let x: number, y: number, z: number
-        if (s > .94) {
+        let x: number, y: number
+        if (s > .97) {
           // planet: a small dense cluster riding its ring
           const a = k * 2.1 + t * speed
           const u = s * 6283, d = .05 * ((s * 97) % 1)
           x = Math.cos(a) * r + Math.cos(u) * d
-          y = Math.sin(u * 1.7) * d
-          z = Math.sin(a) * r + Math.sin(u) * d
+          y = Math.sin(a) * r + Math.sin(u) * d
         } else {
           const a = (i / N) * Math.PI * 2 * 7 + k + t * speed * .2
-          x = Math.cos(a) * r
-          y = (s - .5) * .015
-          z = Math.sin(a) * r
+          const wob = (s - .5) * .012
+          x = Math.cos(a) * (r + wob)
+          y = Math.sin(a) * (r + wob)
         }
-        // tilt about the X axis, then project
-        const y1 = y * ct - z * st
-        const z1 = y * st + z * ct
-        const persp = 3 / (3 - z1)
-        const px = cx + x * scale * persp
-        const py = cy + y1 * scale * persp
-        const size = .8 + (z1 + 1) * .6
-        if (s > .94) planets.rect(px, py, size + .5, size + .5)
-        else (z1 > 0 ? near : far).rect(px, py, size, size)
+        const px = cx + x * scale
+        const py = cy + y * scale
+        if (s > .97) planets.rect(px, py, 2, 2)
+        else (s > .5 ? bright : dim).rect(px, py, 1.4, 1.4)
       }
 
       ctx.clearRect(0, 0, w, h)
-      ctx.fillStyle = 'rgba(214,200,255,.28)'
-      ctx.fill(far)
-      ctx.fillStyle = 'rgba(214,200,255,.6)'
-      ctx.fill(near)
+      ctx.fillStyle = 'rgba(214,200,255,.4)'
+      ctx.fill(dim)
+      ctx.fillStyle = 'rgba(214,200,255,.75)'
+      ctx.fill(bright)
       ctx.fillStyle = 'rgba(140,170,255,.95)'
       ctx.fill(planets)
     }

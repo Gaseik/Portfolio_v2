@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { wushi } from '@/data/projects'
 import FeatureCard from './FeatureCard'
 import ClinicPreview from './ClinicPreview'
+import ScheduleParticles from './ScheduleParticles'
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
 const TIMES = ['14:00', '15:00', '19:00']
@@ -26,6 +27,14 @@ const SEED: Session[] = [
 ]
 
 const MAX_PER_CELL = 2
+
+// the particle timetable is a fuller week than the playable board: seven days, six slots
+const P_DAYS = 7
+const P_TIMES = 6
+const P_BOOKED = [
+  [0, 0], [2, 0], [4, 0], [6, 0], [1, 1], [2, 1], [3, 1], [5, 1], [0, 2], [3, 2], [4, 2],
+  [1, 3], [2, 3], [5, 3], [6, 3], [0, 4], [3, 4], [4, 4], [1, 5], [4, 5], [5, 5],
+].map(([day, time]) => ({ day, time }))
 
 type Status = { kind: 'idle' | 'ok' | 'clash' | 'removed'; text: string }
 const IDLE: Status = { kind: 'idle', text: 'Pick a room, then tap any cell to book it.' }
@@ -124,17 +133,26 @@ function ScheduleBoard() {
 
 type Tab = 'site' | 'board'
 
-/** Right-hand panel: the back-office scheduling board first, the clinic's public site second. */
+/**
+ * Right-hand panel. At rest the timetable is drawn in particles; hovering (or tapping, on touch screens)
+ * brings up the real thing: the back-office scheduling board first, the clinic's public site second.
+ */
 function WushiVisual() {
   const [tab, setTab] = useState<Tab>('board')
+  // touch screens have no hover, so the first tap opens the panel for good
+  const [open, setOpen] = useState(false)
   return (
-    <>
-      <div className="wu-tabs" role="tablist" aria-label="Wushi preview">
-        <button role="tab" className="wu-tab" aria-selected={tab === 'board'} onClick={() => setTab('board')}>Scheduling</button>
-        <button role="tab" className="wu-tab" aria-selected={tab === 'site'} onClick={() => setTab('site')}>Clinic site</button>
+    <div className={`wu-stage${open ? ' open' : ''}`} onClick={() => setOpen(true)}>
+      <ScheduleParticles days={P_DAYS} times={P_TIMES} booked={P_BOOKED} />
+      <div className="wu-ui">
+        <div className="wu-tabs" role="tablist" aria-label="Wushi preview">
+          <button role="tab" className="wu-tab" aria-selected={tab === 'board'} onClick={() => setTab('board')}>Scheduling</button>
+          <button role="tab" className="wu-tab" aria-selected={tab === 'site'} onClick={() => setTab('site')}>Clinic site</button>
+        </div>
+        {tab === 'board' ? <ScheduleBoard /> : <ClinicPreview />}
       </div>
-      {tab === 'board' ? <ScheduleBoard /> : <ClinicPreview />}
-    </>
+      <div className="wu-hint" aria-hidden>hover or tap to open the board</div>
+    </div>
   )
 }
 
