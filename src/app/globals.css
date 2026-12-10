@@ -163,6 +163,10 @@ main, .ftr { position: relative; z-index: 2; }
 /* contact */
 .contact { padding-top: 200px; padding-bottom: 200px; }
 .contact .lead { margin-bottom: 36px; }
+/* the closing screen is centred: the one place the page drops its left column */
+.contact > .col { width: min(760px, 100%); margin: 0 auto; text-align: center; }
+.contact .col p { margin-left: auto; margin-right: auto; max-width: 46ch; }
+.contact .actions { justify-content: center; }
 .email-big {
   all: unset; cursor: pointer; display: inline-flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
   font-size: var(--t-lead); font-weight: 500; margin-bottom: 28px;
@@ -175,7 +179,6 @@ main, .ftr { position: relative; z-index: 2; }
 
 /* footer: the name returns at full width */
 .ftr { padding: 0 var(--m) 28px; }
-.ftr-name { font-size: clamp(64px, 15.5vw, 240px); font-weight: 600; letter-spacing: -.06em; line-height: .85; margin-bottom: 28px; white-space: nowrap; }
 .ftr-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: var(--t-small); color: var(--dim); }
 .ftr-row a { text-decoration: none; transition: color .2s; }
 .ftr-row a:hover { color: var(--ink); }

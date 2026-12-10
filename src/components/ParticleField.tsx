@@ -57,6 +57,22 @@ const sky: Shape = (i, _n, seed, t) => {
   ]
 }
 
+/** A double helix lying along X, twisting in place: echoes the sideways carousel of team projects. */
+const helix: Shape = (i, n, seed, t) => {
+  const f = (v: number) => v - Math.floor(v)
+  const R = .32
+  if (seed > .86) {
+    // rungs between the strands, evenly spaced
+    const x = (Math.round(f(seed * 131.7) * 28) / 28 - .5) * 3.4
+    const ph = x * 2.4 + t * .6
+    const v = f(seed * 713.3) * 2 - 1
+    return [x, Math.cos(ph) * R * v, Math.sin(ph) * R * v]
+  }
+  const x = (i / n - .5) * 3.4
+  const ph = x * 2.4 + t * .6 + (i % 2) * Math.PI
+  return [x, Math.cos(ph) * R, Math.sin(ph) * R]
+}
+
 const scatter: Shape = (i, n, seed) => {
   const [x, y, z] = sphere(i, n, seed, 0)
   const r = 1.4 + seed * 1.8
@@ -67,15 +83,19 @@ const scatter: Shape = (i, n, seed) => {
  * One formation per section, in page order. On wide screens each form is centred (`x`) on the side
  * of the section that holds the least text, and drawn large enough to run off the screen edges.
  */
-/** `fill` scenes spread over the whole screen, hold still and draw dim, so they read as background. */
-const SCENES: { sel: string; shape: Shape; x: number; size: number; fill?: boolean }[] = [
+/**
+ * `fill` scenes spread over the whole screen, hold still and draw dim, so they read as background.
+ * `calm` scenes keep their own motion but skip the page rotation, for forms with a set direction.
+ */
+const SCENES: { sel: string; shape: Shape; x: number; y?: number; size: number; fill?: boolean; calm?: boolean }[] = [
   { sel: '.hero',       shape: sphere,  x: .8,  size: .7 },
   { sel: '#experience', shape: ring,    x: .22, size: .5 },
   { sel: '#education',  shape: wave,    x: .5,  size: .55 },
   { sel: '#projects',   shape: cube,    x: .5,  size: .28 },
   { sel: '#osho',       shape: sky,     x: .5,  size: .5,  fill: true },
-  { sel: '.carousel',   shape: cube,    x: .5,  size: .28 },
-  { sel: '#contact',    shape: scatter, x: .72, size: .55 },
+  // low on the screen, so it runs under the slides' screenshots instead of hiding behind them
+  { sel: '.carousel',   shape: helix,   x: .5,  y: .86, size: .5,  calm: true },
+  { sel: '#contact',    shape: scatter, x: .5,  size: .55 },
 ]
 
 const smooth = (x: number) => x * x * (3 - 2 * x)
@@ -146,7 +166,7 @@ export default function ParticleField() {
         : (() => {
             // on phones the form sits top right, above the text, and runs off the edge
             const sc = Math.min(w, h) * S.size * (wide ? 1 : .9)
-            return { cx: w * (wide ? S.x : .66), cy: h * (wide ? .5 : .3), sx: sc, sy: sc, still: 0, dim: 1 }
+            return { cx: w * (wide ? S.x : S.calm ? .5 : .66), cy: h * (wide ? S.y ?? .5 : S.calm ? .85 : .3), sx: sc, sy: sc, still: S.calm ? 1 : 0, dim: 1 }
           })()
       const fa = frame(A), fb = frame(B)
       const mix = (p: number, q: number) => p + (q - p) * k

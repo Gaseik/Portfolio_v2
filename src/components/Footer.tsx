@@ -16,7 +16,6 @@ export default function Footer() {
 
   return (
     <footer className="ftr">
-      <p className="ftr-name" aria-hidden>James Cheng</p>
       <div className="ftr-row">
         <span>© 2026 Wei Chieh Cheng (程韋傑)</span>
         <span>London, {time || '--:--'}</span>
