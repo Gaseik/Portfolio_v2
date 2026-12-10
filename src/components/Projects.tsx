@@ -1,29 +1,21 @@
 import OshoCard from './OshoCard'
 import WushiCard from './WushiCard'
-import ProjectCard from './ProjectCard'
-import { projects } from '@/data/projects'
+import TeamCarousel from './TeamCarousel'
 
 export default function Projects() {
   return (
-    <section id="projects" className="sec" style={{ background: 'var(--bg2)', borderTop: '1px solid var(--line)' }}>
-      <div className="sec-head">
-        <div className="reveal">
-          <span className="sec-idx">03 / projects</span>
-          <h2 className="sec-big">Selected<br /><em>work.</em></h2>
-        </div>
-        <p className="sec-note reveal" style={{ '--d': '.1s' } as React.CSSProperties}>
-          Two products of my own, plus work shipped with teams.
+    <section id="projects" className="work" aria-labelledby="projects-title">
+      <div className="work-head">
+        <h2 id="projects-title" className="h-sec rv">Projects</h2>
+        <p className="lead rv" style={{ '--d': '.08s' } as React.CSSProperties}>
+          Two products I designed and built on my own, then work shipped with teams.
         </p>
       </div>
 
-      <div className="reveal-s"><WushiCard /></div>
-      <div className="reveal-s"><OshoCard /></div>
+      <WushiCard />
+      <OshoCard />
 
-      <div className="proj-grid">
-        {projects.map((p, i) => (
-          <ProjectCard key={p.title} {...p} delay={`${(i % 2) * 0.1}s`} />
-        ))}
-      </div>
+      <TeamCarousel />
     </section>
   )
 }

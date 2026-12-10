@@ -12,7 +12,6 @@ export const osho = {
     { key: 'i18n architecture', value: 'react-i18next with browser auto-detect and lazy-loaded namespaces' },
   ],
   tags: ['Next.js 16', 'Groq LLM', 'TypeScript', 'Tailwind', 'Vercel', 'react-i18next'],
-  highlightTags: ['Next.js 16', 'Groq LLM', 'TypeScript'],
   metrics: [
     { n: 'zh-TW / EN', l: 'Bilingual i18n' },
     { n: '500+',        l: 'Concurrent users' },
@@ -37,7 +36,6 @@ export const wushi = {
     { key: 'Sensitive data stays closed', value: 'The presenting concern is never selected in list views, only opened per record' },
   ],
   tags: ['React', 'TypeScript', 'Hono', 'Drizzle', 'Neon Postgres', 'Vite', 'Vercel'],
-  highlightTags: ['React', 'TypeScript', 'Hono'],
   metrics: [
     { n: '~5,000',    l: 'Projected users' },
     { n: '100%',      l: 'Solo — brief to UI' },
@@ -48,41 +46,32 @@ export const wushi = {
 
 export const projects = [
   {
-    num: '01',
     cat: 'Enterprise · Hannlync Co.',
     title: 'B2B Product Platform',
     impact: 'Rebuilt product pages for 4 service lines (NaaS/MaaS/SaaS/RaaS). +15% user engagement after redesign.',
     tags: ['React', 'MUI', 'RWD'],
     image: '/img/HanMockup.png',
-    tint: '#e8f0ff',
   },
   {
-    num: '02',
     cat: 'Enterprise SPA · Mulder Tech',
     title: 'Consultant Panel',
     impact: 'Regulatory compliance platform for medical device lifecycle tracking — dashboard, document control, AI regulatory intelligence, and 13+ role-based access across multi-tenant architecture.',
     tags: ['React', 'TypeScript', 'AWS', 'RBAC'],
     image: '/img/ConsultantPanelMockup.png',
-    tint: '#eef7f1',
   },
   {
-    num: '03',
     cat: 'AR / 3D · Spe3d Co.',
     title: 'AR Experience Platform',
     impact: 'Marker-based AR that overlays 3D objects onto real-world scenes via the phone camera. GLTF/GLB assets with custom lighting: +20% interaction, −30% initial load via progressive asset loading.',
     tags: ['Three.js', 'TypeScript', 'AR', 'GLTF'],
     image: '/img/Spe3dMockup.png',
-    tint: '#f3edff',
   },
   {
-    num: '04',
     cat: 'Freelance · Mlytics',
     title: 'Official Website Reconstruction',
     impact: 'Migrated corporate site from WordPress to Gatsby.js + React — SEO optimisation, i18n, RWD, and marketing-aligned animations.',
     tags: ['Gatsby.js', 'React', 'i18n', 'SEO', 'RWD'],
     image: '/img/MlyticsMockup.png',
-    tint: '#fff1f6',
     url: 'https://www.mlytics.com',
-    urlLabel: 'mlytics.com ↗',
   },
 ]

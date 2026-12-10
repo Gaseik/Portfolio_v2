@@ -59,15 +59,11 @@ export const education = [
     degree: 'MSc Computer Science',
     school: 'Queen Mary University of London',
     year: '2024–2025',
-    emoji: '🎓',
-    badge: 'MSc',
   },
   {
     degree: 'BSc Psychology',
     school: 'Chung Shan Medical University · Taiwan',
     year: '2009–2012',
-    emoji: '🧠',
-    badge: 'BSc',
   },
 ]
 

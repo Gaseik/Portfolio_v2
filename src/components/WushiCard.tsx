@@ -142,7 +142,6 @@ export default function WushiCard() {
   return (
     <FeatureCard
       project={wushi}
-      slug="wushi"
       emphasis={["Designed and built solo", 'handwritten e-signatures']}
       visual={<WushiVisual />}
       visualClass="wu-vis"

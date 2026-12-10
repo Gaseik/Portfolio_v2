@@ -3,30 +3,20 @@
 import { useState } from 'react'
 import { osho } from '@/data/projects'
 import FeatureCard from './FeatureCard'
+import OrbitCanvas from './OrbitCanvas'
 
 const CARDS = [
-  { back: '☽', front: '☯', name: 'Clarity' },
-  { back: '✦', front: '❀', name: 'Creativity' },
-  { back: '☀', front: '✧', name: 'Courage' },
+  { name: 'Clarity' },
+  { name: 'Creativity' },
+  { name: 'Courage' },
 ]
-
-// fixed positions so server and client render the same markup
-const STARS = Array.from({ length: 36 }, (_, i) => ({
-  left: `${(i * 37.7) % 100}%`,
-  top: `${(i * 61.3) % 100}%`,
-  delay: `${(i * .37) % 3}s`,
-}))
 
 function TarotSpread() {
   const [flipped, setFlipped] = useState<number | null>(null)
 
   return (
     <>
-      {STARS.map((s, i) => (
-        <span key={i} className="star" style={{ left: s.left, top: s.top, animationDelay: s.delay }} />
-      ))}
-      <div className="orbit" />
-      <div className="orbit o2" />
+      <OrbitCanvas />
       <div className="t-spread">
         {CARDS.map((c, i) => (
           <button
@@ -36,8 +26,8 @@ function TarotSpread() {
             aria-label={`Draw card: ${c.name}`}
           >
             <span className="t-inner">
-              <span className="t-face t-back"><span>{c.back}</span></span>
-              <span className="t-face t-front"><span>{c.front}</span><small>{c.name}</small></span>
+              <span className="t-face t-back"><span aria-hidden /></span>
+              <span className="t-face t-front"><small>{c.name}</small></span>
             </span>
           </button>
         ))}
@@ -50,8 +40,8 @@ function TarotSpread() {
 export default function OshoCard() {
   return (
     <FeatureCard
+      id="osho"
       project={osho}
-      slug="osho-zen-insight"
       emphasis={['entirely solo', 'streaming AI interpretations']}
       visual={<TarotSpread />}
       visualClass="osho-vis"

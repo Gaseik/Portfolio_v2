@@ -1,60 +1,25 @@
-'use client'
-
 import Image from 'next/image'
-import { useState } from 'react'
-import { useTilt } from '@/lib/hooks'
 
 interface Props {
-  num: string
   cat: string
   title: string
   impact: string
   tags: string[]
   image: string
-  tint?: string
-  delay?: string
   url?: string
-  urlLabel?: string
 }
 
-export default function ProjectCard({ num, cat, title, impact, tags, image, tint, delay = '0s', url, urlLabel }: Props) {
-  const [imgError, setImgError] = useState(false)
-  const ref = useTilt<HTMLElement>(5)
-
-  // bold the numbers in impact
-  const boldImpact = impact.replace(/(\+[\d]+%|−[\d]+%|UMC|13\+)/g, '<strong>$1</strong>')
-
+/** One slide of the team-work carousel: screenshot, then a short write-up. */
+export default function ProjectCard({ cat, title, impact, tags, image, url }: Props) {
   return (
-    <div className="reveal" style={{ '--d': delay } as React.CSSProperties}>
-      <article className="proj-card" ref={ref} data-cursor={url ? 'visit ↗' : undefined}>
-        <div className="proj-shot" style={tint ? { '--tint': tint } as React.CSSProperties : undefined}>
-          <span className="proj-num">{num}</span>
-          {!imgError && (
-            <Image
-              src={image}
-              alt={title}
-              fill
-              sizes="(max-width: 640px) 100vw, 50vw"
-              style={{ objectFit: 'contain' }}
-              onError={() => setImgError(true)}
-            />
-          )}
-        </div>
-
-        <div className="proj-body">
-          <div className="proj-cat">{cat}</div>
-          <h3 className="proj-title">{title}{url && <span className="arr">↗</span>}</h3>
-          <p className="proj-impact" dangerouslySetInnerHTML={{ __html: boldImpact }} />
-          <div className="proj-foot">
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-              {tags.map(t => <span className="cc" key={t}>{t}</span>)}
-            </div>
-            {url
-              ? <a href={url} target="_blank" rel="noopener" className="proj-link stretched">{urlLabel ?? url}</a>
-              : <div className="offline">Company project · offline</div>}
-          </div>
-        </div>
-      </article>
-    </div>
+    <li className="slide">
+      <div className="slide-shot">
+        <Image src={image} alt={`${title} screens`} fill sizes="(max-width: 640px) 82vw, 420px" style={{ objectFit: 'contain' }} />
+      </div>
+      <h3>{url ? <a href={url} target="_blank" rel="noopener">{title} ↗</a> : title}</h3>
+      <p className="piece-meta">{cat}</p>
+      <p className="slide-text">{impact}</p>
+      <p className="stack-line">{tags.join(' · ')}</p>
+    </li>
   )
 }

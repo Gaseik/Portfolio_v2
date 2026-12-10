@@ -7,18 +7,20 @@ export default function Footer() {
 
   useEffect(() => {
     const fmt = () => new Intl.DateTimeFormat('en-GB', {
-      hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Europe/London',
+      hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London',
     }).format(new Date())
     setTime(fmt())
-    const id = setInterval(() => setTime(fmt()), 1000)
+    const id = setInterval(() => setTime(fmt()), 15000)
     return () => clearInterval(id)
   }, [])
 
   return (
     <footer className="ftr">
-      <div>© 2026 Wei Chieh Cheng (程韋傑) · London, UK</div>
-      <div className="clock"><i />London {time || '--:--:--'}</div>
-      <a href="#top">back to top ↑</a>
+      <div className="ftr-row">
+        <span>© 2026 Wei Chieh Cheng (程韋傑)</span>
+        <span>London, {time || '--:--'}</span>
+        <a href="#top">Back to top</a>
+      </div>
     </footer>
   )
 }
