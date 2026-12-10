@@ -5,9 +5,9 @@ import { osho } from '@/data/projects'
 import FeatureCard from './FeatureCard'
 
 const CARDS = [
-  { back: '☽', front: '☯', name: 'Clarity' },
-  { back: '✦', front: '❀', name: 'Creativity' },
-  { back: '☀', front: '✧', name: 'Courage' },
+  { name: 'Clarity' },
+  { name: 'Creativity' },
+  { name: 'Courage' },
 ]
 
 // fixed positions so server and client render the same markup
@@ -36,8 +36,8 @@ function TarotSpread() {
             aria-label={`Draw card: ${c.name}`}
           >
             <span className="t-inner">
-              <span className="t-face t-back"><span>{c.back}</span></span>
-              <span className="t-face t-front"><span>{c.front}</span><small>{c.name}</small></span>
+              <span className="t-face t-back"><span aria-hidden /></span>
+              <span className="t-face t-front"><small>{c.name}</small></span>
             </span>
           </button>
         ))}
@@ -51,7 +51,6 @@ export default function OshoCard() {
   return (
     <FeatureCard
       project={osho}
-      slug="osho-zen-insight"
       emphasis={['entirely solo', 'streaming AI interpretations']}
       visual={<TarotSpread />}
       visualClass="osho-vis"

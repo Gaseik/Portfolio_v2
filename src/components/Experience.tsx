@@ -1,96 +1,56 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { experience } from '@/data/experience'
+import { STACK } from '@/data/links'
 import { useYoe } from '@/lib/hooks'
 
 export default function Experience() {
   const yoe = useYoe()
   const [open, setOpen] = useState<string | null>(experience[0].company)
-  const listRef = useRef<HTMLDivElement>(null)
-  const fillRef = useRef<HTMLDivElement>(null)
-
-  // timeline rail fills as you scroll through the section
-  useEffect(() => {
-    const onScroll = () => {
-      const el = listRef.current
-      if (!el || !fillRef.current) return
-      const r = el.getBoundingClientRect()
-      const p = Math.min(1, Math.max(0, (window.innerHeight * .6 - r.top) / r.height))
-      fillRef.current.style.transform = `scaleY(${p})`
-    }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
 
   return (
-    <section id="experience" className="sec">
-      <div className="sec-head">
-        <div className="reveal">
-          <span className="sec-idx">01 / experience</span>
-          <h2 className="sec-big">Where I&apos;ve<br /><em>built things.</em></h2>
+    <section id="experience" className="band" aria-labelledby="experience-title">
+      <div className="split">
+        <div className="split-side">
+          <h2 id="experience-title" className="h-sec rv">Experience</h2>
+          <p className="lead rv" style={{ '--d': '.08s' } as React.CSSProperties}>
+            {yoe}+ years across London and Taipei, at agencies, startups and enterprise teams.
+          </p>
+          <p className="tools rv" style={{ '--d': '.16s' } as React.CSSProperties}>
+            <b>Tools I use most</b>
+            {STACK.join(' · ')}
+          </p>
         </div>
-        <p className="sec-note reveal" style={{ '--d': '.1s' } as React.CSSProperties}>
-          {yoe}+ years across London &amp; Taipei — agencies, startups and enterprise. Tap a role to expand.
-        </p>
-      </div>
 
-      <div className="timeline" ref={listRef}>
-        <div className="tl-rail"><div className="tl-fill" ref={fillRef} /></div>
-        {experience.map((exp, i) => (
-          <ExpItem
-            key={exp.company}
-            exp={exp}
-            index={i}
-            open={open === exp.company}
-            onToggle={() => setOpen(o => (o === exp.company ? null : exp.company))}
-          />
-        ))}
+        <ol className="roles">
+          {experience.map((exp, i) => {
+            const isOpen = open === exp.company
+            const id = `role-${i}`
+            return (
+              // open state lives in a data attribute: rewriting className would drop the entrance's .in class
+              <li key={exp.company} className="role rv" data-open={isOpen || undefined} style={{ '--d': `${.12 + i * .07}s` } as React.CSSProperties}>
+                <button className="role-btn" onClick={() => setOpen(isOpen ? null : exp.company)} aria-expanded={isOpen} aria-controls={id}>
+                  <span className="role-title">{exp.role}</span>
+                  <span className="role-period">{exp.period}</span>
+                  <span className="role-at"><b>{exp.company}</b> · {exp.location}</span>
+                </button>
+                <div className="role-body" id={id}>
+                  <div>
+                    <p>
+                      {exp.note}
+                      {exp.url && <> <a className="text-link" href={exp.url} target="_blank" rel="noopener">{exp.url.replace(/^https:\/\/(www\.)?|\/$/g, '')}</a></>}
+                    </p>
+                    <ul>
+                      {exp.details.map(item => <li key={item}>{item}</li>)}
+                    </ul>
+                  </div>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
       </div>
     </section>
-  )
-}
-
-function ExpItem({ exp, index, open, onToggle }: {
-  exp: typeof experience[0]; index: number; open: boolean; onToggle: () => void
-}) {
-  const id = `exp-${index}`
-  const note = exp.note.replace(
-    /(React \+ Hyperledger Fabric|Three\.js \+ TypeScript|AI agents|4 client projects|\+20% interaction|−30% load time)/g,
-    '<strong>$1</strong>',
-  )
-
-  return (
-    <div className="reveal-l" style={{ '--d': `${index * .08}s` } as React.CSSProperties}>
-      <div className={`exp-item${open ? ' open' : ''}${index === 0 ? ' now' : ''}`}>
-        <span className="exp-node" />
-        <button className="exp-btn" onClick={onToggle} aria-expanded={open} aria-controls={id}>
-          <span>
-            <span className="exp-role">{exp.role}</span>
-            <span className="exp-meta">{exp.company} · {exp.location}</span>
-          </span>
-          <span className="exp-side">
-            <span className="exp-period">{exp.period}</span>
-            <span className="exp-plus" aria-hidden />
-          </span>
-        </button>
-
-        <p className="exp-note">
-          <span dangerouslySetInnerHTML={{ __html: note }} />
-          {exp.url && <> <a className="inline-link" href={exp.url} target="_blank" rel="noopener">{exp.url.replace(/^https:\/\/(www\.)?|\/$/g, '')} ↗</a></>}
-        </p>
-
-        <div className="exp-details" id={id}>
-          <div>
-            <ul>
-              {exp.details.map((item, idx) => (
-                <li key={idx} style={{ '--i': idx } as React.CSSProperties}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
   )
 }

@@ -3,14 +3,13 @@ import { Fragment, type ReactNode } from 'react'
 interface Feature {
   title: string
   url: string
-  /** an extra outbound link shown beside View Live */
+  /** an extra outbound link shown beside View live */
   secondaryLink?: { label: string; url: string }
   subtitle: string
   meta: string
   description: string
   decisions: { key: string; value: string }[]
   tags: string[]
-  highlightTags: string[]
   metrics: { n: string; l: string }[]
 }
 
@@ -25,10 +24,9 @@ function emphasise(text: string, phrases: string[]): ReactNode[] {
   return text.split(re).map((part, i) => (found.includes(part) ? <strong key={i}>{part}</strong> : <Fragment key={i}>{part}</Fragment>))
 }
 
-/** The large two-column project card: write-up on the left, an interactive `visual` on the right. */
-export default function FeatureCard({ project, slug, emphasis, visual, visualClass }: {
+/** One of my own products: the write-up in the text column, its working interface beside it. */
+export default function FeatureCard({ project, emphasis, visual, visualClass }: {
   project: Feature
-  slug: string
   /** phrases in the description to set in bold */
   emphasis: string[]
   visual: ReactNode
@@ -36,52 +34,35 @@ export default function FeatureCard({ project, slug, emphasis, visual, visualCla
   visualClass: string
 }) {
   return (
-    <div className="feature">
-      <div className="feature-body">
-        <div className="file-tab">
-          <span className="dot" />
-          {slug}<span className="live"> · live</span>
-        </div>
+    <article className="piece">
+      <div className="piece-text">
+        <h3 className="rv">{project.title}</h3>
+        <p className="piece-meta rv" style={{ '--d': '.06s' } as React.CSSProperties}>{project.subtitle}</p>
+        <p className="rv" style={{ '--d': '.12s' } as React.CSSProperties}>{emphasise(project.description, emphasis)}</p>
 
-        <h3 className="feature-title">{project.title}</h3>
-        <div className="feature-sub">{project.subtitle} · {project.meta}</div>
-        <p className="feature-desc">{emphasise(project.description, emphasis)}</p>
-
-        <div className="mini-lbl">architectural decisions</div>
-        <div className="decisions">
-          {project.decisions.map(({ key, value }) => (
-            <div className="dec" key={key}>
-              <div className="dec-k">{key}</div>
-              <div className="dec-v">{value}</div>
-            </div>
+        <dl className="figures rv" style={{ '--d': '.18s' } as React.CSSProperties}>
+          {project.metrics.map(({ n, l }) => (
+            <div key={l}><dt className="sr-only">{l}</dt><dd><b>{n}</b><span>{l}</span></dd></div>
           ))}
-        </div>
+        </dl>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            {project.tags.map(t => (
-              <span key={t} className={`otag${project.highlightTags.includes(t) ? ' hi' : ''}`}>{t}</span>
-            ))}
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {project.secondaryLink && (
-              <a href={project.secondaryLink.url} target="_blank" rel="noopener" className="btn">{project.secondaryLink.label} <span className="arr">↗</span></a>
-            )}
-            <a href={project.url} target="_blank" rel="noopener" className="btn p">View Live <span className="arr">↗</span></a>
-          </div>
+        <dl className="decisions rv" style={{ '--d': '.24s' } as React.CSSProperties}>
+          {project.decisions.map(({ key, value }) => (
+            <div key={key}><dt>{key}</dt><dd>{value}</dd></div>
+          ))}
+        </dl>
+
+        <p className="stack-line rv">{project.tags.join(' · ')}</p>
+
+        <div className="actions rv">
+          <a href={project.url} target="_blank" rel="noopener" className="btn p">View live <span className="arr" aria-hidden>↗</span></a>
+          {project.secondaryLink && (
+            <a href={project.secondaryLink.url} target="_blank" rel="noopener" className="text-link">{project.secondaryLink.label}</a>
+          )}
         </div>
       </div>
 
-      <div className={`feature-vis ${visualClass}`}>{visual}</div>
-
-      <div className="feature-metrics">
-        {project.metrics.map(({ n, l }) => (
-          <div key={l} className="metric">
-            <b>{n}</b>
-            <small>{l}</small>
-          </div>
-        ))}
-      </div>
-    </div>
+      <div className={`piece-vis rv ${visualClass}`} data-ui style={{ '--d': '.1s' } as React.CSSProperties}>{visual}</div>
+    </article>
   )
 }

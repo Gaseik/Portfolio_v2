@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
-import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google'
+import { IBM_Plex_Sans } from 'next/font/google'
 import './globals.css'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
-import Cursor from '@/components/Cursor'
+import ParticleField from '@/components/ParticleField'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 
@@ -14,12 +14,6 @@ const ibmPlexSans = IBM_Plex_Sans({
   display: 'swap',
 })
 
-const ibmPlexMono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['300', '400', '500'],
-  variable: '--font-mono',
-  display: 'swap',
-})
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://james-cheng.vercel.app'),
@@ -60,7 +54,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${ibmPlexSans.variable} ${ibmPlexMono.variable}`}>
+    <html lang="en" className={ibmPlexSans.variable}>
       <head>
         <script
           type="application/ld+json"
@@ -97,8 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body id="top">
-        <div className="grain" aria-hidden />
-        <Cursor />
+        <ParticleField />
         <Header />
         <main>{children}</main>
         <Footer />
