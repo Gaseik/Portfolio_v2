@@ -25,7 +25,9 @@ function emphasise(text: string, phrases: string[]): ReactNode[] {
 }
 
 /** One of my own products: the write-up in the text column, its working interface beside it. */
-export default function FeatureCard({ project, emphasis, visual, visualClass }: {
+export default function FeatureCard({ id, project, emphasis, visual, visualClass }: {
+  /** anchor for the particle field to switch formation on */
+  id?: string
   project: Feature
   /** phrases in the description to set in bold */
   emphasis: string[]
@@ -34,7 +36,7 @@ export default function FeatureCard({ project, emphasis, visual, visualClass }: 
   visualClass: string
 }) {
   return (
-    <article className="piece">
+    <article className="piece" id={id}>
       <div className="piece-text">
         <h3 className="rv">{project.title}</h3>
         <p className="piece-meta rv" style={{ '--d': '.06s' } as React.CSSProperties}>{project.subtitle}</p>

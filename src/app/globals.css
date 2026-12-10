@@ -184,12 +184,10 @@ main, .ftr { position: relative; z-index: 2; }
 @keyframes spin { to { transform: rotate(360deg) } }
 @keyframes cardFloat { 0%,100% { translate: 0 0 } 50% { translate: 0 -10px } }
 @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(22,163,74,.5) } 70% { box-shadow: 0 0 0 8px rgba(22,163,74,0) } } /* taste-skill-ignore: product UI */
-.osho-vis { background: #110a26; perspective: 900px; } /* taste-skill-ignore: product UI */
-.star { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%; animation: twinkle 3s ease-in-out infinite; }
-@keyframes twinkle { 0%,100% { opacity: .15 } 50% { opacity: .9 } }
-.orbit { position: absolute; width: 320px; height: 320px; border: 1px dashed rgba(255,255,255,.12); border-radius: 50%; animation: spin 60s linear infinite; } /* taste-skill-ignore: product UI */
-.orbit.o2 { width: 220px; height: 220px; animation-duration: 40s; animation-direction: reverse; }
-.orbit::after { content: ''; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; border-radius: 50%; background: #c4b5fd; box-shadow: 0 0 14px #a78bfa; } /* taste-skill-ignore: product UI */
+/* no panel of its own: the cards float on the page's particle field */
+.osho-vis { background: none; perspective: 900px; overflow: visible; }
+/* reaches past the panel so the outer orbit isn't clipped */
+.orbit-canvas { position: absolute; inset: -12% -8%; width: 116%; height: 124%; z-index: 1; pointer-events: none; }
 .t-spread { position: relative; z-index: 2; display: flex; gap: 14px; align-items: flex-end; }
 .t-card { display: block; padding: 0; border: 0; background: none; font: inherit; color: inherit; width: 78px; height: 128px; perspective: 800px; animation: cardFloat 4s ease-in-out infinite; }
 .t-card:nth-child(1) { rotate: -10deg; translate: 0 10px; animation-delay: -1s; }

@@ -47,6 +47,16 @@ const cube: Shape = (i, n) => {
   return p
 }
 
+/** A flat starfield in screen space ([-1,1] on both axes): the calm background behind the tarot cards. */
+const sky: Shape = (i, _n, seed, t) => {
+  const f = (v: number) => v - Math.floor(v)
+  return [
+    (f(seed * 9301.7) - .5) * 2 + Math.sin(t * .05 + seed * 40) * .01,
+    (f(seed * 4931.3 + i * .6180339) - .5) * 2,
+    (f(seed * 7717.1) - .5) * .8,
+  ]
+}
+
 const scatter: Shape = (i, n, seed) => {
   const [x, y, z] = sphere(i, n, seed, 0)
   const r = 1.4 + seed * 1.8
@@ -57,11 +67,14 @@ const scatter: Shape = (i, n, seed) => {
  * One formation per section, in page order. On wide screens each form is centred (`x`) on the side
  * of the section that holds the least text, and drawn large enough to run off the screen edges.
  */
-const SCENES: { sel: string; shape: Shape; x: number; size: number }[] = [
+/** `fill` scenes spread over the whole screen, hold still and draw dim, so they read as background. */
+const SCENES: { sel: string; shape: Shape; x: number; size: number; fill?: boolean }[] = [
   { sel: '.hero',       shape: sphere,  x: .8,  size: .7 },
   { sel: '#experience', shape: ring,    x: .22, size: .5 },
   { sel: '#education',  shape: wave,    x: .5,  size: .55 },
   { sel: '#projects',   shape: cube,    x: .5,  size: .28 },
+  { sel: '#osho',       shape: sky,     x: .5,  size: .5,  fill: true },
+  { sel: '.carousel',   shape: cube,    x: .5,  size: .28 },
   { sel: '#contact',    shape: scatter, x: .72, size: .55 },
 ]
 
@@ -103,7 +116,7 @@ export default function ParticleField() {
       measure()
     }
 
-    /** Which two scenes we're between, and how far: morphs over the last 45% of each section. */
+    /** Which two scenes we're between, and how far: morphs over the end of each section. */
     const progress = () => {
       const c = window.scrollY + h * .55
       let i = 0
@@ -111,7 +124,9 @@ export default function ParticleField() {
       if (i === SCENES.length - 1) return { a: i, b: i, k: 0 }
       const span = tops[i + 1] - tops[i]
       const local = Math.max(0, (c - tops[i]) / span)
-      return { a: i, b: i + 1, k: smooth(Math.min(1, Math.max(0, (local - .55) / .45))) }
+      // a background scene holds until its section's last 15%: on phones the cards sit at the very end
+      const win = SCENES[i].fill ? .15 : .45
+      return { a: i, b: i + 1, k: smooth(Math.min(1, Math.max(0, (local - (1 - win)) / win))) }
     }
 
     const paths: Path2D[] = []
@@ -125,14 +140,24 @@ export default function ParticleField() {
 
       const { a, b, k } = progress()
       const A = SCENES[a], B = SCENES[b]
-      // on phones the form sits top right, above the text, and runs off the edge
-      const cx = w * (wide ? A.x + (B.x - A.x) * k : .66)
-      const cy = h * (wide ? .5 : .3)
-      const scale = Math.min(w, h) * (A.size + (B.size - A.size) * k) * (wide ? 1 : .9)
+      // each scene's projection: forms are centred and square; `fill` scenes stretch over the screen
+      const frame = (S: typeof A) => S.fill
+        ? { cx: w / 2, cy: h / 2, sx: w * .52, sy: h * .52, still: 1, dim: .38 }
+        : (() => {
+            // on phones the form sits top right, above the text, and runs off the edge
+            const sc = Math.min(w, h) * S.size * (wide ? 1 : .9)
+            return { cx: w * (wide ? S.x : .66), cy: h * (wide ? .5 : .3), sx: sc, sy: sc, still: 0, dim: 1 }
+          })()
+      const fa = frame(A), fb = frame(B)
+      const mix = (p: number, q: number) => p + (q - p) * k
+      const cx = mix(fa.cx, fb.cx), cy = mix(fa.cy, fb.cy)
+      const sx = mix(fa.sx, fb.sx), sy = mix(fa.sy, fb.sy)
+      const motion = 1 - mix(fa.still, fb.still)
+      const dim = mix(fa.dim, fb.dim)
 
       // rotation follows both time and scroll position, so scrolling visibly turns the form
-      const ry = t * .12 + y * .0009
-      const rx = .4 + Math.sin(t * .2) * .08 + Math.sin(y * .0007) * .25
+      const ry = (t * .12 + y * .0009) * motion
+      const rx = (.4 + Math.sin(t * .2) * .08 + Math.sin(y * .0007) * .25) * motion
       const cyR = Math.cos(ry), syR = Math.sin(ry), cxR = Math.cos(rx), sxR = Math.sin(rx)
       const scatterAmt = Math.min(Math.abs(vel) * .004, .35) // fast scrolling shakes the form apart
       const ease = first || reduce ? 1 : 1 - Math.pow(1 - .085, dt)
@@ -165,8 +190,8 @@ export default function ParticleField() {
         const y1 = Y * cxR - z1 * sxR
         const z2 = Y * sxR + z1 * cxR
         const persp = 3 / (3 - z2)
-        let px = cx + x1 * scale * persp
-        let py = cy + y1 * scale * persp
+        let px = cx + x1 * sx * persp
+        let py = cy + y1 * sy * persp
 
         const dx = px - mx, dy = py - my, d2 = dx * dx + dy * dy
         if (d2 < 14400) {
@@ -184,10 +209,10 @@ export default function ParticleField() {
 
       ctx.clearRect(0, 0, w, h)
       for (let i = 0; i < BUCKETS; i++) {
-        ctx.fillStyle = `rgba(245,245,244,${(.12 + (i / (BUCKETS - 1)) * .78) * (wide ? 1 : .7)})`
+        ctx.fillStyle = `rgba(245,245,244,${(.12 + (i / (BUCKETS - 1)) * .78) * (wide ? 1 : .7) * dim})`
         ctx.fill(paths[i])
       }
-      ctx.fillStyle = 'rgba(61,139,255,.85)'
+      ctx.fillStyle = `rgba(61,139,255,${.85 * dim})`
       ctx.fill(accentPath)
     }
 
