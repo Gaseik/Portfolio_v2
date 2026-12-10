@@ -2,6 +2,7 @@ export const experience = [
   {
     role: 'Frontend Engineer',
     company: 'M10c',
+    logo: '/img/logos/m10c.png',
     url: 'https://www.m10c.com/',
     location: 'London',
     period: 'Oct 2025 — Now',
@@ -18,6 +19,7 @@ export const experience = [
   {
     role: 'Full Stack Developer',
     company: 'Mulder Tech',
+    logo: '/img/logos/mulder.png',
     location: 'London',
     period: 'Oct 2024 — Oct 2025',
     note: 'Medical device traceability — React + Hyperledger Fabric. AWS deployment, CI/CD pipelines.',
@@ -31,6 +33,7 @@ export const experience = [
   {
     role: 'Senior Frontend Developer',
     company: 'Spe3d Co.',
+    logo: '/img/logos/spe3d.png',
     location: 'Taipei',
     period: 'Mar 2023 — Aug 2024',
     note: "Leading Taiwanese AR startup. Marker-based AR with Three.js + TypeScript. +20% interaction, −30% load time.",
@@ -44,6 +47,7 @@ export const experience = [
   {
     role: 'Junior Frontend Developer',
     company: 'Hannlync Co.',
+    logo: '/img/logos/hannlync.svg',
     location: 'Taipei',
     period: '2020 — 2023',
     note: 'Mobile-first B2B products, real-time tracking app for UMC.',
