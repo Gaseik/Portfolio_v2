@@ -29,7 +29,7 @@ export default function TeamCarousel() {
   return (
     <div className="carousel">
       <div className="carousel-head">
-        <h2 className="sub-head rv">Shipped with teams</h2>
+        <h2 className="sub-head rv">Other work</h2>
         <div className="carousel-nav rv">
           <button className="arrow" onClick={() => step(-1)} disabled={edge.start} aria-label="Previous project">←</button>
           <button className="arrow" onClick={() => step(1)} disabled={edge.end} aria-label="Next project">→</button>
