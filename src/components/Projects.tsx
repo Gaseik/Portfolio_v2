@@ -7,9 +7,6 @@ export default function Projects() {
     <section id="projects" className="work" aria-labelledby="projects-title">
       <div className="work-head">
         <h2 id="projects-title" className="h-sec rv">Projects</h2>
-        <p className="lead rv" style={{ '--d': '.08s' } as React.CSSProperties}>
-          Two products I designed and built on my own, then work shipped with teams.
-        </p>
       </div>
 
       <WushiCard />
